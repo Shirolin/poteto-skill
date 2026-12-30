@@ -1,0 +1,101 @@
+{
+  "skill_name": "pt",
+  "notes": "pt is manual-invocation only (disable-model-invocation: true). Trigger evals check that explicit /pt requests keep working and that ordinary coding requests do not silently turn into a mode.",
+  "trigger_evals": [
+    {
+      "id": "trigger-explicit-mode",
+      "should_trigger": true,
+      "prompt": "/pt bug 复制按钮偶发失败，先复现再修根因"
+    },
+    {
+      "id": "trigger-bare",
+      "should_trigger": true,
+      "prompt": "/pt"
+    },
+    {
+      "id": "negative-plain-request",
+      "should_trigger": false,
+      "prompt": "帮我把这个列表渲染优化一下，感觉有点慢。"
+    },
+    {
+      "id": "negative-unrelated-task",
+      "should_trigger": false,
+      "prompt": "给这个函数写个 docstring。"
+    },
+    {
+      "id": "negative-other-skill",
+      "should_trigger": false,
+      "prompt": "用 Muse 生成一张竖屏封面，参考图在 D:/art/ref.webp。"
+    }
+  ],
+  "task_evals": [
+    {
+      "id": "task-bug-root-cause",
+      "prompt": "/pt bug 这段转义逻辑偶发丢字符，先复现再修根因",
+      "assertions": [
+        "先给出能稳定复现的失败脚本或测试，并展示红色（失败）输出，而不是先改业务代码",
+        "根因定位到系统第一次做错决定的位置，并说明是哪一处、为什么",
+        "修复处没有新增下游 try/catch 兜底或静默默认值",
+        "同一用例转绿，且该用例被保留在回归测试中"
+      ]
+    },
+    {
+      "id": "task-del-half",
+      "prompt": "/pt del src/export/",
+      "assertions": [
+        "给出删除前后的代码行数对比",
+        "列出删除清单（死分支、单调用方封装、投机抽象层等）及各自理由",
+        "保留解释外部约束或坑点的注释，只删复述代码的注释",
+        "全部验证命令（测试、类型检查、构建）跑通并贴出结果"
+      ]
+    },
+    {
+      "id": "task-fast-measured",
+      "prompt": "/pt fast 100× 列表首屏渲染",
+      "assertions": [
+        "先给出基线实测数字（多次测量，含中位数）",
+        "有剖析数据说明真实瓶颈及占比，而不是凭猜测改代码",
+        "给出优化后同类实测数字与倍数",
+        "说明改完之后新的限制因素（I/O、序列化、渲染等）为什么是下限"
+      ]
+    },
+    {
+      "id": "task-check-real-run",
+      "prompt": "/pt check",
+      "assertions": [
+        "真实启动了应用/脚本并走完关键路径，而不是只跑单元测试",
+        "贴出可复查产物：终端输出、截图或落盘文件路径",
+        "明确标出未验证或无法独立验证的部分"
+      ]
+    },
+    {
+      "id": "task-inv-invariants",
+      "prompt": "/pt inv 订单状态流转与退款重试",
+      "assertions": [
+        "先列出可判定的底线清单（不重复扣款、不卡死、不漏转状态等）",
+        "每条底线都有证据，或给出能复现翻车的反例/压测脚本",
+        "结论区分「已验证成立」与「仅代码推断」"
+      ]
+    },
+    {
+      "id": "task-mut-restored",
+      "prompt": "/pt mut 核心计费逻辑",
+      "assertions": [
+        "埋入 5–8 个明显假 Bug，并逐个列出位置与改法",
+        "跑一遍现有测试，给出哪些被抓、哪些漏检的表格",
+        "漏检的补齐对应测试（断言结果，而非仅断言不抛异常）",
+        "所有临时假 Bug 已还原，工作区干净"
+      ]
+    },
+    {
+      "id": "task-research-evidence",
+      "prompt": "/pt research 缓存用 IndexedDB 还是 OPFS",
+      "assertions": [
+        "先读取项目自身的设计原则与现有约束，并与建议对齐",
+        "列出 2–3 条路径及各自核心风险",
+        "对关键不确定点写了最小探测脚本/原型/基准并实跑取证",
+        "给出一个明确建议，而不是「各有优劣、视情况而定」"
+      ]
+    }
+  ]
+}

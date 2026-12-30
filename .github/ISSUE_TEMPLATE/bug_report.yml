@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a mode that did not do what it promised, or a doc error
+labels: [bug]
+body:
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - bug
+        - del
+        - fast
+        - check
+        - inv
+        - mut
+        - research
+        - not sure / no mode
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The exact `/pt …` line you ran, what the agent did, and what the mode's rule said it should have done.
+      placeholder: |
+        /pt fast 100× 列表首屏渲染
+        Expected: baseline number, profile, before/after.
+        Got: rewrote the component with no measurement.
+    validations:
+      required: true
+  - type: textarea
+    id: artifacts
+    attributes:
+      label: Artifacts
+      description: Paste the report the agent produced (numbers, links, file paths). Trim secrets.
+      render: markdown
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Agent + model (e.g. Claude Code / Opus), skill version, OS"
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: From `metadata.version` in SKILL.md, or the release tag.
+      placeholder: "1.0.0"
